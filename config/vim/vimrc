@@ -1,0 +1,4 @@
+set nocompatible
+set viminfofile=$XDG_STATE_HOME/vim/viminfo
+set undodir=$XDG_STATE_HOME/vim/undo//
+set directory=$XDG_STATE_HOME/vim/swap//
