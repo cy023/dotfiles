@@ -1,0 +1,53 @@
+# AI Skills Vendor Manifest (used by sync-skills.sh)
+#
+# Format:
+#   repo  <vendor_name>  <git_url>
+#   skill <skill_name>   <relative_path_under_vendor>
+#
+# Local hand-authored skills (like ai/skills/debug-arch-analysis) live directly
+# as real directories under ai/skills/ and are never modified by sync-skills.sh.
+
+# --- Upstream Repositories ---
+repo	superpowers	https://github.com/obra/superpowers.git
+repo	mattpocock-skills	https://github.com/mattpocock/skills.git
+repo	ui-ux-pro-max	https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+repo	anthropics-skills	https://github.com/anthropics/skills.git
+repo	jeffallan-claude-skills	https://github.com/Jeffallan/claude-skills.git
+repo	trailofbits-skills	https://github.com/trailofbits/skills.git
+repo	graphify	https://github.com/Graphify-Labs/graphify.git
+repo	archify	https://github.com/tt-a1i/archify.git
+
+# --- Curated Skills: Embedded C/C++ & Systems ---
+skill	embedded-systems	jeffallan-claude-skills/plugin/skills/embedded-systems
+skill	modern-cpp	trailofbits-skills/plugins/modern-cpp/skills/modern-cpp
+skill	address-sanitizer	trailofbits-skills/plugins/testing-handbook-skills/skills/address-sanitizer
+skill	dwarf-expert	trailofbits-skills/plugins/dwarf-expert/skills/dwarf-expert
+skill	differential-review	trailofbits-skills/plugins/differential-review/skills/differential-review
+skill	sharp-edges	trailofbits-skills/plugins/sharp-edges/skills/sharp-edges
+
+# --- Curated Skills: Engineering Workflow & Collaboration ---
+skill	brainstorming	superpowers/skills/brainstorming
+skill	writing-plans	superpowers/skills/writing-plans
+skill	executing-plans	superpowers/skills/executing-plans
+skill	test-driven-development	superpowers/skills/test-driven-development
+skill	verification-before-completion	superpowers/skills/verification-before-completion
+skill	using-git-worktrees	superpowers/skills/using-git-worktrees
+skill	grilling	mattpocock-skills/skills/productivity/grilling
+skill	handoff	mattpocock-skills/skills/productivity/handoff
+
+# --- Curated Skills: Auxiliary Tooling (Python / CLI / UI / MCP) ---
+skill	modern-python	trailofbits-skills/plugins/modern-python/skills/modern-python
+skill	cli-developer	jeffallan-claude-skills/plugin/skills/cli-developer
+skill	ui-ux-pro-max	ui-ux-pro-max/.claude/skills/ui-ux-pro-max
+skill	mcp-builder	anthropics-skills/skills/mcp-builder
+skill	skill-creator	anthropics-skills/skills/skill-creator
+
+# --- Curated Skills: Datasheets & Technical Documents ---
+skill	pdf	anthropics-skills/skills/pdf
+skill	xlsx	anthropics-skills/skills/xlsx
+skill	docx	anthropics-skills/skills/docx
+
+# --- Curated Skills: Codebase Knowledge Graph & Architecture Diagrams ---
+skill	graphify	graphify/skills/graphify
+skill	archify	archify/archify
+skill	archify-pr	archify/archify-pr
