@@ -1,0 +1,6 @@
+# Global ignore rules for search tools (rg/fd) and AI agents
+/personal/
+/heavy/
+/archive/
+/.cache/
+/.local/share/

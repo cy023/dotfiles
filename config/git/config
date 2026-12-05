@@ -1,2 +1,9 @@
 [user]
-	name = cyyang023@gmail.com
+	name = cy023
+	email = cyyang023@gmail.com
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
