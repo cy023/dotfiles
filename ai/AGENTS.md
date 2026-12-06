@@ -1,7 +1,8 @@
 # Global Machine & Workspace Rules
 
 ## Language & Communication
-- 無論輸入為簡體中文或繁體中文，請一律使用繁體中文（台灣慣用語）進行回覆與撰寫文件。
+- 無論輸入為簡體中文或繁體中文，所有回覆、文件、圖表、UI 標註與產出物請一律使用繁體中文（台灣慣用語與語境），避免簡體字與中國大陸慣用語（如「水合」、「沙盒」、「命令行」、「零拷貝」等）。
+- 呼叫工具或 CLI（例如 Archify）時，支援 `zh-TW` 就使用 `zh-TW`；若工具或子模組僅提供 `en` 與 `zh-CN`（例如 Archify Code Analysis），請保留產物的 `zh-TW` 並讓該子模組維持 `en`，切勿傳入 `--locale zh-CN`。
 
 ## Directory Boundaries
 - **Active Development (`~/dev/work`, `~/dev/lab`, `~/dev/tools`)**: Primary workspace for code, builds, scripts, and tooling.
