@@ -1,5 +1,8 @@
 # Global Machine & Workspace Rules
 
+## Language & Communication
+- 無論輸入為簡體中文或繁體中文，請一律使用繁體中文（台灣慣用語）進行回覆與撰寫文件。
+
 ## Directory Boundaries
 - **Active Development (`~/dev/work`, `~/dev/lab`, `~/dev/tools`)**: Primary workspace for code, builds, scripts, and tooling.
 - **Knowledge Base (`~/dev/kb`)**: Markdown notes (`concepts/`, `playbooks/`, `decisions/`). Draft new notes to `~/dev/kb/inbox/`.
