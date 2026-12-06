@@ -8,9 +8,10 @@ set -euo pipefail
 #
 # Options:
 #   --dry-run        Preview all actions without modifying anything
-#   --ai-only        Deploy only AI rules & skills (skip home dirs, XDG configs, zsh/git/vim)
-#   --offline        Skip network operations (use dereferenced skills from an offline bundle)
-#   --update         Pass --update to ai/sync-skills.sh (git pull upstream skill repos)
+#   --ai-only        Deploy only AI rules & skills (skip home dirs, XDG configs, zsh/omz/git/vim)
+#   --no-omz         Skip Oh My Zsh and custom theme/plugin installation
+#   --offline        Skip network operations (use dereferenced skills/OMZ from an offline bundle)
+#   --update         Update upstream AI skill repos and Oh My Zsh custom themes/plugins
 #   --with-graphify  Install/upgrade graphifyy CLI into ~/dev/tools/graphify-venv
 #   -h, --help       Show this help message
 
@@ -20,18 +21,20 @@ BACKUP_SUFFIX="bak-$(date +%Y%m%d-%H%M%S)"
 
 DRY_RUN=0
 AI_ONLY=0
+NO_OMZ=0
 OFFLINE=0
 UPDATE_SKILLS=0
 WITH_GRAPHIFY=0
 
 usage() {
-  sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '4,17p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run)       DRY_RUN=1 ;;
     --ai-only)       AI_ONLY=1 ;;
+    --no-omz)        NO_OMZ=1 ;;
     --offline)       OFFLINE=1 ;;
     --update)        UPDATE_SKILLS=1 ;;
     --with-graphify) WITH_GRAPHIFY=1 ;;
@@ -117,15 +120,86 @@ ensure_zshenv_loader() {
   } >> "$zshenv"
 }
 
+setup_oh_my_zsh() {
+  local omz_dir="$TARGET_HOME/.oh-my-zsh"
+  local bundled_omz="$DOTFILES_DIR/vendor/oh-my-zsh"
+  local manifest="$DOTFILES_DIR/config/zsh/omz-custom.tsv"
+
+  if [[ "$OFFLINE" -eq 1 ]]; then
+    if [[ -d "$bundled_omz" ]]; then
+      if [[ ! -d "$omz_dir" ]]; then
+        echo "[copy]   $omz_dir <- $bundled_omz"
+        run_cmd cp -a "$bundled_omz" "$omz_dir"
+      else
+        echo "[ok]     $omz_dir"
+        local kind entry name target
+        for kind in themes plugins; do
+          [[ -d "$bundled_omz/custom/$kind" ]] || continue
+          for entry in "$bundled_omz/custom/$kind"/*; do
+            [[ -d "$entry" ]] || continue
+            name="$(basename "$entry")"
+            [[ "$name" == "example" ]] && continue
+            target="$omz_dir/custom/$kind/$name"
+            if [[ ! -d "$target" ]]; then
+              ensure_dir "$omz_dir/custom/$kind"
+              echo "[copy]   $target <- $entry"
+              run_cmd cp -a "$entry" "$target"
+            else
+              echo "[ok]     $target"
+            fi
+          done
+        done
+      fi
+    else
+      echo "[skip]   offline mode: no bundled oh-my-zsh found (pack with --with-omz to include)"
+    fi
+    return 0
+  fi
+
+  if ! command -v git >/dev/null 2>&1; then
+    echo "[WARN]   git not found; skipping Oh My Zsh setup" >&2
+    return 0
+  fi
+
+  if [[ ! -d "$omz_dir" ]]; then
+    echo "[clone]  $omz_dir <- https://github.com/ohmyzsh/ohmyzsh.git"
+    run_cmd git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$omz_dir"
+  else
+    echo "[ok]     $omz_dir"
+  fi
+
+  if [[ -f "$manifest" ]]; then
+    local kind name url target
+    while IFS=$'\t' read -r kind name url; do
+      [[ -z "${kind:-}" || "$kind" == \#* ]] && continue
+      if [[ "$kind" != "themes" && "$kind" != "plugins" ]]; then
+        echo "[WARN]   Unknown OMZ custom kind '$kind' for '$name'; skipping" >&2
+        continue
+      fi
+      target="$omz_dir/custom/$kind/$name"
+      if [[ ! -d "$target" ]]; then
+        ensure_dir "$omz_dir/custom/$kind"
+        echo "[clone]  $target <- $url"
+        run_cmd git clone --depth=1 "$url" "$target"
+      elif [[ "$UPDATE_SKILLS" -eq 1 && -d "$target/.git" ]]; then
+        echo "[update] $target"
+        run_cmd git -C "$target" pull --ff-only
+      else
+        echo "[ok]     $target"
+      fi
+    done < "$manifest"
+  fi
+}
+
 echo "=== Dotfiles Bootstrap ==="
 echo "Source : $DOTFILES_DIR"
 echo "Home   : $TARGET_HOME"
-echo "Modes  : dry-run=$DRY_RUN ai-only=$AI_ONLY offline=$OFFLINE with-graphify=$WITH_GRAPHIFY"
+echo "Modes  : dry-run=$DRY_RUN ai-only=$AI_ONLY no-omz=$NO_OMZ offline=$OFFLINE with-graphify=$WITH_GRAPHIFY"
 echo
 
 # 1. Home & XDG layout + shell/git/vim configs
 if [[ "$AI_ONLY" -eq 0 ]]; then
-  echo "--- [1/4] Workspace & XDG directories ---"
+  echo "--- [1/5] Workspace & XDG directories ---"
   for d in \
     "$TARGET_HOME/dev/work" \
     "$TARGET_HOME/dev/lab" \
@@ -146,19 +220,28 @@ if [[ "$AI_ONLY" -eq 0 ]]; then
     ensure_dir "$d"
   done
 
-  echo "--- [2/4] XDG & tool configs ---"
+  echo "--- [2/5] XDG & tool configs ---"
   link_path "$DOTFILES_DIR/config/zsh/env.zsh"    "$TARGET_HOME/.config/zsh/env.zsh"
   link_path "$DOTFILES_DIR/config/zsh/custom.zsh" "$TARGET_HOME/.config/zsh/custom.zsh"
+  link_path "$DOTFILES_DIR/config/zsh/zshrc"      "$TARGET_HOME/.zshrc"
+  link_path "$DOTFILES_DIR/config/zsh/p10k.zsh"   "$TARGET_HOME/.p10k.zsh"
   link_path "$DOTFILES_DIR/config/git/config"     "$TARGET_HOME/.config/git/config"
   link_path "$DOTFILES_DIR/config/vim/vimrc"      "$TARGET_HOME/.config/vim/vimrc"
   link_path "$DOTFILES_DIR/config/ignore"         "$TARGET_HOME/.ignore"
   ensure_zshenv_loader
+
+  if [[ "$NO_OMZ" -eq 0 ]]; then
+    echo "--- [3/5] Oh My Zsh & custom themes/plugins ---"
+    setup_oh_my_zsh
+  else
+    echo "--- [3/5] Skipped Oh My Zsh (--no-omz) ---"
+  fi
 else
-  echo "--- [1-2/4] Skipped home & XDG configs (--ai-only) ---"
+  echo "--- [1-3/5] Skipped home, XDG & Oh My Zsh configs (--ai-only) ---"
 fi
 
 # 2. Sync upstream skills (online mode only)
-echo "--- [3/4] AI skills sync ---"
+echo "--- [4/5] AI skills sync ---"
 if [[ "$OFFLINE" -eq 1 ]]; then
   echo "[skip]   offline mode: using bundled skills in $DOTFILES_DIR/ai/skills"
 elif [[ -x "$DOTFILES_DIR/ai/sync-skills.sh" ]]; then
@@ -172,7 +255,7 @@ else
 fi
 
 # 3. Cross-agent AI rules & skills bridges
-echo "--- [4/4] Cross-agent AI bridges ---"
+echo "--- [5/5] Cross-agent AI bridges ---"
 link_path "$DOTFILES_DIR/ai/AGENTS.md" "$TARGET_HOME/.config/AGENTS.md"
 
 # Antigravity / Gemini CLI
@@ -217,6 +300,9 @@ echo "=== Verification & Runtime Notes ==="
 if [[ "$DRY_RUN" -eq 0 ]]; then
   skill_count="$(find -L "$DOTFILES_DIR/ai/skills" -mindepth 2 -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
   echo "[info]   Available skills in ai/skills/: $skill_count"
+fi
+if [[ "$AI_ONLY" -eq 0 && "$NO_OMZ" -eq 0 ]] && ! command -v zsh >/dev/null 2>&1; then
+  echo "[note]   'zsh' not found in PATH — install zsh and run 'chsh -s \"\$(command -v zsh)\"' to use Oh My Zsh."
 fi
 if ! command -v node >/dev/null 2>&1; then
   echo "[note]   'node' (>=18) not found in PATH — required when running archify diagram renderer."

@@ -1,0 +1,9 @@
+# Oh My Zsh Custom Themes & Plugins Manifest (used by bootstrap.sh)
+#
+# Format:
+#   <kind>	<name>	<git_url>
+#   kind: themes | plugins
+#
+# Installed into $HOME/.oh-my-zsh/custom/<kind>/<name>
+
+themes	powerlevel10k	https://github.com/romkatv/powerlevel10k.git
